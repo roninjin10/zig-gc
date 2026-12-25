@@ -843,6 +843,28 @@ pub fn build(b: *std.Build) !void {
     try tests.addRunnerTests(b, runner, test_stack_traces_step, "test/stack_traces", @import("test/stack_traces/matrix.zon"), runner_opts);
     test_step.dependOn(test_stack_traces_step);
 
+    const test_gc_step = b.step("test-gc", "Run the garbage collector tests (needs sh and clang)");
+    if (b.graph.host.result.os.tag == .linux and b.graph.host.result.cpu.arch == .x86_64) {
+        var modes: std.ArrayList(u8) = .empty;
+        if (!skip_debug) try modes.appendSlice(arena, "native pie ");
+        if (!skip_cbe) for (optimize_modes) |mode| try modes.print(arena, "c-{t} ", .{mode});
+
+        const run_gc_tests = b.addSystemCommand(&.{"sh"});
+        run_gc_tests.setName("test/gc");
+        run_gc_tests.addFileArg2(b.path("test/gc/run.sh"), .{});
+        run_gc_tests.addArgs(&.{ "-m", modes.items });
+        for (test_filters) |filter| run_gc_tests.addArgs(&.{ "-f", filter });
+        run_gc_tests.addArg("-w");
+        run_gc_tests.addDirectoryArg2(b.tmpPath(), .{});
+        run_gc_tests.addFileArg2(.zig_exe, .{});
+        run_gc_tests.addDirectoryArg2(b.path("lib"), .{});
+        // The script reads the other files of the directory by itself. This also shows its output, which
+        // names the failed tests.
+        run_gc_tests.has_side_effects = true;
+        test_gc_step.dependOn(&run_gc_tests.step);
+        test_step.dependOn(test_gc_step);
+    } else test_gc_step.dependOn(&b.addFail("test-gc supports only x86_64-linux hosts").step);
+
     // Provide steps for manually building commands which are usually JIT-compiled. This can be
     // useful during development, e.g. for using incremental compilation.
     {
