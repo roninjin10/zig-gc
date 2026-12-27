@@ -1,6 +1,8 @@
 # VibeLang Zig pilot for zig-gc
 
-The [manifest](../vibelang-zig.json) describes 1 regions on [the baseline](https://github.com/roninjin10/zig-gc/tree/ce820ab099a6a6a7801ad41208e16343386d85f2). Each declaration expands into the existing Zig at the specified lines. This is an opt-in experiment. The ordinary build still uses the tracked Zig directly.
+The [manifest](../vibelang-zig.json) describes one region on [the baseline](https://github.com/roninjin10/zig-gc/tree/ce820ab099a6a6a7801ad41208e16343386d85f2). Each declaration expands into the existing Zig at the specified lines. This is an opt-in experiment. The ordinary build still uses the tracked Zig directly.
+
+The first declaration in [link.vzig](link.vzig) is `link module_definition_file`. Its layout and field checks come from the form in the manifest.
 
 ## Reproduce
 
