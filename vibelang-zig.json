@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "forms": {
+    "link": {
+      "fields": {
+        "option": "id"
+      },
+      "key": "option",
+      "emit": "            .$option = options.linker_$option,\n"
+    }
+  },
+  "regions": [
+    {
+      "source": "vibelang-zig/link.vzig",
+      "file": "src/Compilation.zig",
+      "form": "link",
+      "start": 2149,
+      "lines": 18
+    }
+  ]
+}
