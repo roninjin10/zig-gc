@@ -15,6 +15,10 @@ including lazy chunks. Each file is compressed separately at gzip level 6.
 This measures the whole local build. It excludes external requests, images, fonts
 and source maps. The JSON output lists the five largest compressed assets.
 
+The documentation viewer loads main.js as a classic script. Check that the page
+still loads it and reject module-only syntax before timing. This check does not
+execute the viewer.
+
 V8 constructs unlinked modules for the JavaScript. One
 warmup precedes five timed rounds with distinct source strings. The median uses
 process CPU time and excludes file reads and gzip. This measures parsing and

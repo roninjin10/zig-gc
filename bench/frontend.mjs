@@ -2,7 +2,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { extname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { SourceTextModule } from 'node:vm'
+import { Script, SourceTextModule } from 'node:vm'
 import { gzipSync } from 'node:zlib'
 
 process.chdir(fileURLToPath(new URL('../', import.meta.url)))
@@ -28,6 +28,14 @@ const sources = assets
 	.filter(({ ext }) => ext === '.js' || ext === '.mjs')
 	.map(({ path, bytes }) => ({ path, text: bytes.toString('utf8') }))
 if (!sources.some(({ text }) => text.trim())) throw new Error(`No JavaScript in ${root}`)
+
+const page = readFileSync(join(root, 'index.html'), 'utf8')
+const entry = sources.find(({ path }) => path === join(root, 'main.js'))
+if (!entry?.text.trim() || !/<script\b[^>]*\bsrc=["']main\.js["']/i.test(page)) {
+	throw new Error('The documentation page must load a nonempty main.js')
+}
+// The documentation browser loads a classic script. Module-only syntax fails there.
+new Script(entry.text, { filename: entry.path })
 
 // Unique source strings prevent V8 from reusing compilation results between rounds.
 function measure(round) {
